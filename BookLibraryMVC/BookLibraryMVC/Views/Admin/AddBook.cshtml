@@ -1,0 +1,75 @@
+@model BookLibraryMVC.Models.BookViewModel
+@{
+    ViewBag.Title      = "Add Book";
+    ViewBag.ActivePage = "AddBook";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom pt-4 pb-3">
+                <h4 class="fw-bold mb-0">
+                    <i class="bi bi-plus-circle me-2 text-primary"></i>Add New Book
+                </h4>
+            </div>
+            <div class="card-body p-4">
+
+                @using (Html.BeginForm("AddBook", "Admin", FormMethod.Post,
+                         new { enctype = "multipart/form-data" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Title, new { @class = "form-label fw-semibold" })
+                        @Html.TextBoxFor(m => m.Title, new { @class = "form-control", placeholder = "e.g. Clean Code" })
+                        @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Author, new { @class = "form-label fw-semibold" })
+                        @Html.TextBoxFor(m => m.Author, new { @class = "form-control", placeholder = "e.g. Robert C. Martin" })
+                        @Html.ValidationMessageFor(m => m.Author, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <!-- File Upload -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Cover Image</label>
+                        <div class="input-group">
+                            <input type="file" name="CoverImageFile" id="coverInput"
+                                   class="form-control" accept="image/*"
+                                   onchange="previewImage(event)" />
+                        </div>
+                        <div class="form-text">Accepted: JPG, PNG, GIF, WEBP (optional)</div>
+                        <div class="mt-2">
+                            <img id="coverPreview" src="#" alt="Preview"
+                                 style="display:none; max-height:160px; border-radius:8px; border:1px solid #dee2e6" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn fw-semibold px-4"
+                                style="background:var(--primary); color:#fff">
+                            <i class="bi bi-save me-1"></i>Save Book
+                        </button>
+                        <a href="/Admin/Books" class="btn btn-outline-secondary px-4">Cancel</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewImage(e) {
+            const preview = document.getElementById('coverPreview');
+            const file = e.target.files[0];
+            if (file) {
+                preview.src = URL.createObjectURL(file);
+                preview.style.display = 'block';
+            }
+        }
+    </script>
+}

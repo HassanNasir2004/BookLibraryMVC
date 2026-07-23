@@ -1,0 +1,107 @@
+@model IEnumerable<BookLibraryMVC.Models.Book>
+@{
+    ViewBag.Title = "Browse Books";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var borrowedIds = ViewBag.BorrowedBookIDs as List<int> ?? new List<int>();
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Library Catalogue</h2>
+        <p class="text-muted mb-0">Browse and borrow books</p>
+    </div>
+    <a href="/Borrowing/History" class="btn btn-outline-primary ms-auto">
+        <i class="bi bi-clock-history me-1"></i>My History
+    </a>
+</div>
+
+<!-- Search box (client-side) -->
+<div class="mb-4">
+    <input type="text" id="searchInput" class="form-control form-control-lg"
+           placeholder="🔍  Search by title or author…"
+           oninput="filterBooks()" />
+</div>
+
+<!-- Book Cards -->
+<div class="row g-4" id="bookGrid">
+    @foreach (var book in Model)
+    {
+        var isBorrowed = borrowedIds.Contains(book.BookID);
+        <div class="col-12 col-sm-6 col-md-4 col-xl-3 book-item"
+             data-title="@book.Title.ToLower()" data-author="@book.Author.ToLower()">
+            <div class="card book-card h-100">
+                <img src="@(string.IsNullOrEmpty(book.CoverImage) ? "/Content/images/default-cover.png" : book.CoverImage)"
+                     class="book-cover" alt="@book.Title" />
+                <div class="card-body d-flex flex-column">
+                    <h6 class="fw-bold mb-1">@book.Title</h6>
+                    <p class="text-muted small mb-3">
+                        <i class="bi bi-person me-1"></i>@book.Author
+                    </p>
+
+                    @if (isBorrowed)
+                    {
+                        <button class="btn btn-secondary btn-sm mt-auto" disabled>
+                            <i class="bi bi-check-lg me-1"></i>Borrowed
+                        </button>
+                    }
+                    else
+                    {
+                        using (Html.BeginForm("BorrowBook", "Borrowing", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="bookId" value="@book.BookID" />
+                            <button type="submit" class="btn btn-sm mt-auto fw-semibold w-100"
+                                    style="background:var(--primary); color:#fff">
+                                <i class="bi bi-bookmark-plus me-1"></i>Borrow
+                            </button>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="col-12 text-center text-muted py-5">
+            <i class="bi bi-inbox" style="font-size:3rem"></i>
+            <p class="mt-2">No books available yet.</p>
+        </div>
+    }
+</div>
+
+<div id="noResults" class="text-center text-muted py-5" style="display:none">
+    <i class="bi bi-search" style="font-size:2rem"></i>
+    <p class="mt-2">No books match your search.</p>
+</div>
+
+@section Scripts {
+<script>
+    function filterBooks() {
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        const items = document.querySelectorAll('.book-item');
+        let visible = 0;
+        items.forEach(item => {
+            const match = item.dataset.title.includes(q) || item.dataset.author.includes(q);
+            item.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+        document.getElementById('noResults').style.display = visible === 0 ? '' : 'none';
+    }
+</script>
+}

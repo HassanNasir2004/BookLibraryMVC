@@ -1,0 +1,56 @@
+@model BookLibraryMVC.Models.LoginViewModel
+@{
+    ViewBag.Title = "Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="auth-card card mx-auto">
+    <div class="auth-header">
+        <i class="bi bi-book-half" style="font-size:2.5rem"></i>
+        <h3 class="mt-2 mb-0">BookLibrary</h3>
+        <p class="mb-0 opacity-75">Sign in to your account</p>
+    </div>
+    <div class="card-body p-4">
+
+        @if (TempData["Error"] != null && !string.IsNullOrEmpty(TempData["Error"].ToString()))
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+        @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger small" })
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Email, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "admin@library.com" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
+            </div>
+
+            <div class="mb-4">
+                @Html.LabelFor(m => m.Password, new { @class = "form-label fw-semibold" })
+                @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "••••••••" })
+                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold"
+                    style="background:var(--primary); border:none">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+            </button>
+        }
+
+        <hr class="my-4" />
+        <p class="text-center text-muted mb-0">
+            Don't have an account?
+            <a href="/Account/Register" class="text-decoration-none fw-semibold">Register here</a>
+        </p>
+
+        <!-- Demo credentials hint -->
+        <div class="mt-3 p-3 rounded-3" style="background:#f0f4ff; font-size:.82rem">
+            <strong>Demo credentials:</strong><br/>
+            Admin &nbsp;→ admin@library.com / Admin@123<br/>
+            Student → ayesha@student.com / Student@123
+        </div>
+    </div>
+</div>

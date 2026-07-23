@@ -1,0 +1,80 @@
+@model IEnumerable<BookLibraryMVC.Models.Book>
+@{
+    ViewBag.Title      = "Manage Books";
+    ViewBag.ActivePage = "Books";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Manage Books</h2>
+        <p class="text-muted mb-0">@Model.Count() books in the library</p>
+    </div>
+    <a href="/Admin/AddBook" class="btn ms-auto" style="background:var(--primary); color:#fff">
+        <i class="bi bi-plus-lg me-1"></i>Add New Book
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th width="60">Cover</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Book ID</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var book in Model)
+                    {
+                        <tr>
+                            <td>
+                                <img src="@(string.IsNullOrEmpty(book.CoverImage) ? "/Content/images/default-cover.png" : book.CoverImage)"
+                                     alt="cover" width="45" height="60"
+                                     style="object-fit:cover; border-radius:4px; box-shadow:0 1px 4px rgba(0,0,0,.2)" />
+                            </td>
+                            <td class="fw-semibold">@book.Title</td>
+                            <td class="text-muted">@book.Author</td>
+                            <td><span class="badge bg-light text-dark">#@book.BookID</span></td>
+                            <td class="text-center">
+                                <a href="/Admin/EditBook/@book.BookID"
+                                   class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="bi bi-pencil me-1"></i>Edit
+                                </a>
+                                @using (Html.BeginForm("DeleteBook", "Admin", new { id = book.BookID }, FormMethod.Post, new { style = "display:inline" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Delete \'@book.Title\'? This also removes all borrow records.')">
+                                        <i class="bi bi-trash me-1"></i>Delete
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox" style="font-size:2rem"></i>
+                                <p class="mt-2">No books found. <a href="/Admin/AddBook">Add one!</a></p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
